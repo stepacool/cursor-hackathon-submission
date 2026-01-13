@@ -159,7 +159,23 @@ async def unfreeze_account(
     return f"Successfully unfroze account '{tool_parameters.account_title}'"
 
 
-def numbers_to_words(text: str, lang="en") -> str:
+# Languages supported by num2words library
+NUM2WORDS_SUPPORTED_LANGUAGES = {
+    "en", "ar", "cz", "de", "dk", "es", "fa", "fi", "fr", "he", "hu", "id",
+    "it", "ja", "kn", "ko", "kz", "lt", "lv", "nl", "no", "pl", "pt", "ro",
+    "ru", "sl", "sr", "sv", "te", "th", "tg", "tr", "uk", "vi", "zh",
+    # Regional variants
+    "en_GB", "en_IN", "en_NG", "es_CO", "es_GT", "es_NI", "es_VE",
+    "fr_BE", "fr_CH", "fr_DZ", "pt_BR",
+}
+
+
+def numbers_to_words(text: str, lang: str = "en") -> str:
+    """Convert numbers in text to words. Only applies for supported languages."""
+    # Skip conversion for unsupported languages (e.g., Malay 'ms')
+    if lang not in NUM2WORDS_SUPPORTED_LANGUAGES:
+        return text
+
     def replace(match):
         number = match.group(0)
         # handle integers and decimals
@@ -171,16 +187,24 @@ def numbers_to_words(text: str, lang="en") -> str:
     return re.sub(r"\b\d+(\.\d+)?\b", replace, text)
 
 
-def ringgit_to_words(amount: float) -> str:
+def ringgit_to_words(amount: float, lang: str = "en") -> str:
+    """Convert ringgit amount to words. Only applies for supported languages."""
     ringgit = int(amount)
     sen = int(round((amount - ringgit) * 100))
 
+    # Skip conversion for unsupported languages
+    if lang not in NUM2WORDS_SUPPORTED_LANGUAGES:
+        if sen:
+            return f"{ringgit} ringgit and {sen} sen"
+        return f"{ringgit} ringgit"
+
     if sen:
-        return f"{num2words(ringgit)} ringgit and {num2words(sen)} sen"
-    return f"{num2words(ringgit)} ringgit"
+        return f"{num2words(ringgit, lang=lang)} ringgit and {num2words(sen, lang=lang)} sen"
+    return f"{num2words(ringgit, lang=lang)} ringgit"
 
 
-async def list_accounts(user_id: str) -> str:
+async def list_accounts(user_id: str, lang: str = "en") -> str:
+    """List all accounts for a user with amounts converted to words."""
     accounts = await get_accounts_by_user(user_id)
 
     if not accounts:
@@ -189,13 +213,19 @@ async def list_accounts(user_id: str) -> str:
     account_list = []
     for account in accounts:
         status_text = account.status.value
-        balance_text = ringgit_to_words(account.balance)
-        account_number_text = numbers_to_words(str(account.account_number))
+        balance_text = ringgit_to_words(account.balance, lang=lang)
+        account_number_text = numbers_to_words(str(account.account_number), lang=lang)
 
         account_list.append(
             f"- {account.title}: Account number {account_number_text}, "
             f"Balance: {balance_text}, Status: {status_text}"
         )
 
-    header = f"You have {num2words(len(accounts))} accounts:\n"
+    # Convert account count to words only for supported languages
+    if lang in NUM2WORDS_SUPPORTED_LANGUAGES:
+        count_text = num2words(len(accounts), lang=lang)
+    else:
+        count_text = str(len(accounts))
+
+    header = f"You have {count_text} accounts:\n"
     return header + "\n".join(account_list)

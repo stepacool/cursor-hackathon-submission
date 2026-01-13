@@ -110,6 +110,7 @@ async def webhook_handler(
     elif tool_name == ToolType.LIST_ACCOUNTS:
         result = await list_accounts(
             user_id=call.user_id,
+            lang=call.language,
         )
     elif tool_name == ToolType.PAY_BILL:
         result = await pay_outstanding_bill(

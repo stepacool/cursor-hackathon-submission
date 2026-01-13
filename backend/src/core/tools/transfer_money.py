@@ -156,12 +156,12 @@ async def request_transfer_own_accounts(
         return "Failed to create transfer request"
 
     # Create OTP for this transaction
-    otp = await create_otp(user_id=user_id, transaction_id=transaction.id)
+    await create_otp(user_id=user_id, transaction_id=transaction.id)
 
     return (
         f"Transaction ready: Transfer {tool_parameters.amount} from {tool_parameters.from_account_title} "
-        f"to {tool_parameters.to_account_title}. An OTP has been generated. "
-        f"Your OTP is {otp.token}. Please provide this OTP to confirm the transaction."
+        f"to {tool_parameters.to_account_title}. An OTP has been sent to your registered phone number. "
+        f"Please tell me the OTP to confirm the transaction."
     )
 
 
@@ -214,12 +214,12 @@ async def request_transfer_to_user(
         return "Failed to create transfer request"
 
     # Create OTP for this transaction
-    otp = await create_otp(user_id=user_id, transaction_id=transaction.id)
+    await create_otp(user_id=user_id, transaction_id=transaction.id)
 
     return (
         f"Transaction ready: Transfer {tool_parameters.amount} to {recipient_identifier}. "
-        f"An OTP has been generated. Your OTP is {otp.token}. "
-        f"Please provide this OTP to confirm the transaction."
+        f"An OTP has been sent to your registered phone number. "
+        f"Please tell me the OTP to confirm the transaction."
     )
 
 
