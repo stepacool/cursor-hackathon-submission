@@ -1,4 +1,6 @@
-import { Pool } from "@neondatabase/serverless";
+import { Pool } from "pg";
+
+const caCert = process.env.DATABASE_CA;
 
 // Extend the global type to include our singleton
 declare global {
@@ -10,9 +12,12 @@ const backendPool =
   globalThis.__globalBackendPgPool ??
   new Pool({
     connectionString: process.env.DATABASE_URL_BACKEND as string,
-    max: 1, // CRITICAL for serverless
-    idleTimeoutMillis: 10000,
-    connectionTimeoutMillis: 10000,
+    max: 20,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 5000,
+    ssl: caCert
+      ? { ca: caCert, rejectUnauthorized: true }
+      : { rejectUnauthorized: false },
   });
 
 if (process.env.NODE_ENV !== "production") {
